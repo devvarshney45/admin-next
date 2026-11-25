@@ -1,3 +1,9 @@
+export function isRoleAllowed(roles, role) {
+  if (!roles || roles.length === 0) return true
+  if (role === 'admin') return true
+  return roles.includes(role)
+}
+
 export const NAV = [
   {
     id: 'dashboard',

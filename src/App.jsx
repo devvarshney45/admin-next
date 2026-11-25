@@ -4,13 +4,23 @@ import {
   getSavedSession, saveSession, clearSession,
   getInitialTheme, saveTheme, api, titleCase
 } from './config/api'
-import { NAV } from './config/nav'
+import { NAV, isRoleAllowed } from './config/nav'
 import { Login } from './components/Login'
 import { Sidebar } from './components/Sidebar'
 import { Topbar } from './components/Topbar'
 import { Dashboard } from './components/Dashboard'
 import { ResearchWorkspace } from './components/ResearchWorkspace'
 import { GenericModule } from './components/GenericModule'
+
+function extractRole(me) {
+  return String(
+    me?.admin?.role ||
+    me?.role ||
+    me?.staff?.role ||
+    me?.user?.role ||
+    'unknown'
+  ).toLowerCase()
+}
 
 export default function App() {
   // 1. Session state with sessionStorage persistence
@@ -42,19 +52,13 @@ export default function App() {
     return () => window.removeEventListener('nextmillion:unauthorized', onUnauth)
   }, [])
 
-  const role = String(
-    session?.me?.admin?.role ||
-    session?.me?.role ||
-    session?.me?.staff?.role ||
-    session?.me?.user?.role ||
-    'unknown'
-  ).toLowerCase()
+  const role = extractRole(session?.me)
 
   // Current active navigation object
   const current = useMemo(() => {
     return (
-      NAV.find((n) => n.id === active && n.roles.includes(role)) ||
-      NAV.find((n) => n.id === 'dashboard' && n.roles.includes(role)) ||
+      NAV.find((n) => n.id === active && isRoleAllowed(n.roles, role)) ||
+      NAV.find((n) => n.id === 'dashboard' && isRoleAllowed(n.roles, role)) ||
       NAV.find((n) => n.id === 'system')
     )
   }, [active, role])
@@ -74,10 +78,8 @@ export default function App() {
     const newSession = { token, me }
     saveSession(newSession)
     setSession(newSession)
-    const staffRole = String(
-      me?.admin?.role || me?.role || me?.staff?.role || me?.user?.role || 'unknown'
-    ).toLowerCase()
-    const firstAllowed = NAV.find((n) => n.roles.includes(staffRole))?.id || 'system'
+    const staffRole = extractRole(me)
+    const firstAllowed = NAV.find((n) => isRoleAllowed(n.roles, staffRole))?.id || 'system'
     setActive(firstAllowed)
   }
 

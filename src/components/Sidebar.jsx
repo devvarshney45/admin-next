@@ -6,7 +6,7 @@ import {
 } from 'lucide-react'
 import { Brand } from './Brand'
 import { titleCase } from '../config/api'
-import { NAV } from '../config/nav'
+import { NAV, isRoleAllowed } from '../config/nav'
 
 const ICON_MAP = {
   LayoutDashboard,
@@ -25,7 +25,7 @@ const ICON_MAP = {
 }
 
 export function Sidebar({ active, role, onNavigate, onLogout, open, setOpen }) {
-  const allowedItems = NAV.filter(n => n.roles.includes(role))
+  const allowedItems = NAV.filter(n => isRoleAllowed(n.roles, role))
   const groups = [...new Set(allowedItems.map(n => n.group))]
 
   return (

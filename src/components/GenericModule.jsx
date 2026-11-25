@@ -5,7 +5,7 @@ import {
   Calendar, FileText, CreditCard, Clock, Lock
 } from 'lucide-react'
 import { api, pickItems, prettyJson, titleCase, formatPaise } from '../config/api'
-import { MODULE_INFO, ACTIONS } from '../config/nav'
+import { MODULE_INFO, ACTIONS, isRoleAllowed } from '../config/nav'
 import { JsonView } from './JsonView'
 import { ConfirmModal } from './ConfirmModal'
 
@@ -189,7 +189,7 @@ export function GenericModule({ item, token, role, onUnauthorized }) {
   const items = pickItems(data)
   // Filter actions by role! Non-founders won't see founder-only actions
   const allActions = ACTIONS[item.id] || []
-  const allowedActions = allActions.filter((a) => !a.roles || a.roles.includes(role))
+  const allowedActions = allActions.filter((a) => isRoleAllowed(a.roles, role))
 
   return (
     <div className="generic-module-view">

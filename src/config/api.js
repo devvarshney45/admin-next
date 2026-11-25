@@ -1,4 +1,4 @@
-const DEFAULT_API_BASE = 'http://localhost:3000/api'
+const DEFAULT_API_BASE = '/api'
 const SESSION_KEY = 'nextmillion_admin_session'
 const THEME_KEY = 'nextmillion_theme'
 
@@ -94,7 +94,7 @@ export async function api(path, { token, method = 'GET', body, query = '', onUna
       body: body === undefined ? undefined : JSON.stringify(body),
     })
   } catch (netErr) {
-    const err = new Error(`Network error: unable to reach API endpoint at ${url}. Ensure the backend is running.`)
+    const err = new Error(`Network error: unable to reach API endpoint at ${url}. Ensure the backend is running and allows this origin.`)
     err.original = netErr
     throw err
   }
