@@ -53,7 +53,7 @@ export function ErrorBanner({ error, onRetry }) {
     <div className="banner banner-error" role="alert">
       <Icon name="warn" />
       <span>{error.message || String(error)}</span>
-      {onRetry && <button className="btn btn-sm" onClick={onRetry}>Try again</button>}
+      {onRetry && <button type="button" className="btn btn-sm" onClick={onRetry}>Try again</button>}
     </div>
   );
 }
@@ -70,7 +70,7 @@ export function Modal({ title, onClose, children, footer, wide }) {
   return (
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
       <div className={`modal ${wide ? 'modal-wide' : ''}`} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref}>
-        <header className="modal-head"><h2>{title}</h2><button className="icon-btn" onClick={onClose} aria-label="Close"><Icon name="x" /></button></header>
+        <header className="modal-head"><h2>{title}</h2><button type="button" className="icon-btn" onClick={onClose} aria-label="Close"><Icon name="x" /></button></header>
         <div className="modal-body">{children}</div>
         {footer && <footer className="modal-foot">{footer}</footer>}
       </div>
@@ -85,8 +85,8 @@ export function ConfirmDialog({ title, children, confirmLabel, danger, busy, dis
       onClose={onCancel}
       footer={
         <>
-          <button className="btn" onClick={onCancel} disabled={busy}>Cancel</button>
-          <button className={`btn ${danger ? 'btn-danger' : 'btn-primary'}`} onClick={onConfirm} disabled={busy || disabled}>
+          <button type="button" className="btn" onClick={onCancel} disabled={busy}>Cancel</button>
+          <button type="button" className={`btn ${danger ? 'btn-danger' : 'btn-primary'}`} onClick={onConfirm} disabled={busy || disabled}>
             {busy ? 'Working…' : confirmLabel}
           </button>
         </>

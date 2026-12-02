@@ -1,6 +1,4 @@
-// Same-origin admin API client (PRD §6). Cookies carry the session; writes send
-// an Origin-bound JSON body. Errors are normalised into ApiError so screens can
-// show field-level messages, handle 401 (back to login) and 409 (stale revision).
+
 import { mockRequest } from './mock.js';
 import { ApiError } from './errors.js';
 
@@ -35,8 +33,17 @@ async function realRequest(method, path, body, { isForm = false } = {}) {
   }
   if (!res.ok) {
     const err = data?.error || {};
+    let fields = err.fields;
+    if (!fields && Array.isArray(err.details)) {
+      fields = {};
+      for (const issue of err.details) {
+        if (issue?.field && issue?.message && !fields[issue.field]) {
+          fields[issue.field] = issue.message;
+        }
+      }
+    }
     throw new ApiError(res.status, err.message || defaultMessage(res.status), {
-      fields: err.fields || {},
+      fields: fields || {},
       details: err,
     });
   }

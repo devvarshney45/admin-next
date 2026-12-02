@@ -8,7 +8,9 @@ import { COLLECTIONS } from '../schema/collections.js';
 
 const linkFor = (x) => {
   if (x.collection) return `/collections/${x.collection}/${x.id}`;
-  return SECTIONS[x.key]?.component ? `/components/${x.key}` : `/pages/${SECTIONS[x.key]?.page}/${x.key}`;
+  const sec = SECTIONS[x.key];
+  if (!sec) return '/';
+  return sec.component ? `/components/${x.key}` : `/pages/${sec.page}/${x.key}`;
 };
 
 export default function Dashboard() {

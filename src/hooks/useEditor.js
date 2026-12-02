@@ -18,24 +18,28 @@ export default function useEditor({ load, save, publish, fields, rules, deps = [
   const [conflict, setConflict] = useState(false);
   const [busy, setBusy] = useState(null); // 'saving' | 'publishing' | 'loading'
   const alive = useRef(true);
+  const reqIdRef = useRef(0);
   // Re-arm on mount: StrictMode mounts, unmounts and remounts effects in dev.
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
 
   const baselineOf = useCallback((e) => (e.draft ?? e.published ?? blankFor(fields)), [fields]);
 
   const reload = useCallback(async ({ keepValues = false } = {}) => {
+    const reqId = ++reqIdRef.current;
     setBusy('loading'); setLoadError(null);
     try {
       const e = await load();
-      if (!alive.current) return null;
+      if (!alive.current || reqId !== reqIdRef.current) return null;
       setEntity(e);
       if (!keepValues) setValues(structuredClone(baselineOf(e)));
       setConflict(false); setErrors({});
       return e;
     } catch (err) {
-      if (alive.current) setLoadError(err);
+      if (alive.current && reqId === reqIdRef.current) setLoadError(err);
       return null;
-    } finally { if (alive.current) setBusy(null); }
+    } finally {
+      if (alive.current && reqId === reqIdRef.current) setBusy(null);
+    }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [load, baselineOf, ...deps]);
 

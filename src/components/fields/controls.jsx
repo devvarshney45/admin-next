@@ -36,6 +36,7 @@ export function RichTextControl({ field, path, value = '', onChange, error }) {
 
   const wrap = (before, after = before, placeholder = 'text') => {
     const el = ref.current;
+    if (!el) return;
     const s = el.selectionStart; const e = el.selectionEnd;
     const sel = value.slice(s, e) || placeholder;
     const next = value.slice(0, s) + before + sel + after + value.slice(e);
@@ -44,6 +45,7 @@ export function RichTextControl({ field, path, value = '', onChange, error }) {
   };
   const linePrefix = (prefix) => {
     const el = ref.current;
+    if (!el) return;
     const s = el.selectionStart;
     const start = value.lastIndexOf('\n', s - 1) + 1;
     onChange(value.slice(0, start) + prefix + value.slice(start));
@@ -51,6 +53,7 @@ export function RichTextControl({ field, path, value = '', onChange, error }) {
   };
   const link = () => {
     const el = ref.current;
+    if (!el) return;
     const s = el.selectionStart; const e = el.selectionEnd;
     const label = value.slice(s, e) || 'link text';
     const next = `${value.slice(0, s)}[${label}](https://)${value.slice(e)}`;
@@ -122,8 +125,8 @@ export function MediaPicker({ kind, onPick, onClose }) {
   return (
     <Modal title={kind === 'file' ? 'Choose a PDF' : 'Choose an image'} onClose={onClose} wide>
       <div className="tabs-mini" role="tablist">
-        <button role="tab" aria-selected={tab === 'library'} className={tab === 'library' ? 'on' : ''} onClick={() => setTab('library')}>Library</button>
-        <button role="tab" aria-selected={tab === 'upload'} className={tab === 'upload' ? 'on' : ''} onClick={() => setTab('upload')}>Upload new</button>
+        <button type="button" role="tab" aria-selected={tab === 'library'} className={tab === 'library' ? 'on' : ''} onClick={() => setTab('library')}>Library</button>
+        <button type="button" role="tab" aria-selected={tab === 'upload'} className={tab === 'upload' ? 'on' : ''} onClick={() => setTab('upload')}>Upload new</button>
       </div>
       {tab === 'upload' ? (
         <MediaUploader kind={kind} onUploaded={(m) => onPick(m)} />
@@ -163,13 +166,13 @@ export function RelationshipControl({ field, path, value, onChange, error }) {
 
   useEffect(() => {
     let live = true;
-    if (!value) { setLabel(null); return undefined; }
+    if (!value) { setLabel(null); setHint(''); return undefined; }
     const key = `${field.target}:${value}`;
     if (labelCache.has(key)) { setLabel(labelCache.get(key)); }
     api.lookup(field.target, { id: value }).then((r) => {
       const hit = r.items[0];
       if (!live) return;
-      if (hit) { labelCache.set(key, hit.label); setLabel(hit.label); setHint(hit.hint || ''); } else { setLabel(null); }
+      if (hit) { labelCache.set(key, hit.label); setLabel(hit.label); setHint(hit.hint || ''); } else { setLabel(null); setHint(''); }
     }).catch(() => {});
     return () => { live = false; };
   }, [value, field.target]);
@@ -220,7 +223,7 @@ export function RelationshipControl({ field, path, value, onChange, error }) {
                 {!fail && results?.length === 0 && <li className="rel-empty">No matches</li>}
                 {results?.map((r) => (
                   <li key={r.id} role="option" aria-selected={r.id === value}>
-                    <button type="button" onClick={() => { labelCache.set(`${field.target}:${r.id}`, r.label); setLabel(r.label); onChange(r.id); setOpen(false); }}>
+                    <button type="button" onClick={() => { labelCache.set(`${field.target}:${r.id}`, r.label); setLabel(r.label); setHint(r.hint || ''); onChange(r.id); setOpen(false); }}>
                       {r.label} {r.hint && <span className="muted"> · {r.hint}</span>}
                     </button>
                   </li>

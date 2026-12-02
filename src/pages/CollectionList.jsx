@@ -10,7 +10,11 @@ import { useToast } from '../components/Toast.jsx';
 
 function LookupFilter({ filter, value, onChange }) {
   const [opts, setOpts] = useState([]);
-  useEffect(() => { api.lookup(filter.lookup, { q: '' }).then((r) => setOpts(r.items)).catch(() => {}); }, [filter.lookup]);
+  useEffect(() => {
+    let live = true;
+    api.lookup(filter.lookup, { q: '' }).then((r) => live && setOpts(r.items)).catch(() => {});
+    return () => { live = false; };
+  }, [filter.lookup]);
   return (
     <label className="filter">
       <span>{filter.label}</span>
@@ -37,7 +41,7 @@ export function CollectionList() {
     api.listCollection(collection, JSON.parse(key)).then(setData).catch(setError);
   }, [collection, key]);
   useEffect(() => { setData(null); load(); }, [load]);
-  useEffect(() => { setQInput(sp.get('q') || ''); }, [collection]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { setQInput(sp.get('q') || ''); }, [collection, sp]);
 
   if (!def) return <PageHeader title="Collection not found" />;
 
@@ -113,16 +117,19 @@ export function CollectionList() {
 export function CollectionNew() {
   const { collection } = useParams();
   const def = COLLECTIONS[collection];
+  if (!def) return <PageHeader title="Collection not found" />;
+  return <CollectionNewForm key={collection} collection={collection} def={def} />;
+}
+
+function CollectionNewForm({ collection, def }) {
   const nav = useNavigate();
   const toast = useToast();
-  const fields = def ? def.tabs[0].fields.filter((f) => f.required || f.type === 'slug') : [];
+  const fields = def.tabs[0].fields.filter((f) => f.required || f.type === 'slug');
   const [values, setValues] = useState(() => blankFor(fields));
   const [errors, setErrors] = useState({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [slugTouched, setSlugTouched] = useState(false);
-
-  if (!def) return <PageHeader title="Collection not found" />;
 
   const onChange = (next) => {
     const titleKey = def.titleField;

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/client.js';
 import EditorShell from '../components/EditorShell.jsx';
@@ -15,7 +15,9 @@ export default function SectionEditor() {
   const def = SECTIONS[key];
   const [tab, setTab] = useState('edit');
 
-  const load = useCallback(() => api.getSection(key), [key]);
+  useEffect(() => { setTab('edit'); }, [key]);
+
+  const load = useCallback(() => (def ? api.getSection(key) : Promise.resolve(null)), [key, def]);
   const save = useCallback((rev, content) => api.saveSectionDraft(key, rev, content), [key]);
   const publish = useCallback((rev) => api.publishSection(key, rev), [key]);
   const editor = useEditor({ load, save, publish, fields: def?.fields || [], deps: [key] });

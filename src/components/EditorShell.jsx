@@ -97,9 +97,9 @@ export default function EditorShell({
             {entity.publicUrl && !archived && (
               <a className="btn" href={entity.publicUrl} target="_blank" rel="noreferrer"><Icon name="external" size={15} /> Open public page</a>
             )}
-            {archive && live && !archived && <button className="btn" onClick={() => setConfirmArchive(true)} disabled={!!busy}><Icon name="archive" size={15} /> Archive</button>}
-            <button className="btn" onClick={editor.saveDraft} disabled={!dirty || !!busy}>{busy === 'saving' ? 'Saving…' : 'Save draft'}</button>
-            <button className="btn btn-primary" onClick={() => setConfirmPublish(true)} disabled={!!busy || (!dirty && !entity.hasDraft && live && !archived)}>
+            {archive && live && !archived && <button type="button" className="btn" onClick={() => setConfirmArchive(true)} disabled={!!busy}><Icon name="archive" size={15} /> Archive</button>}
+            <button type="button" className="btn" onClick={editor.saveDraft} disabled={!dirty || !!busy}>{busy === 'saving' ? 'Saving…' : 'Save draft'}</button>
+            <button type="button" className="btn btn-primary" onClick={() => setConfirmPublish(true)} disabled={!!busy || (!dirty && !entity.hasDraft && live && !archived)}>
               {archived ? 'Publish again' : 'Publish…'}
             </button>
           </>
@@ -112,8 +112,8 @@ export default function EditorShell({
           <div>
             <strong>This item was changed by someone else.</strong> Your unsaved edits are still here.
             <div className="row gap mt">
-              <button className="btn btn-sm btn-primary" onClick={editor.keepMine}>Keep my edits on the latest revision</button>
-              <button className="btn btn-sm" onClick={editor.reloadServer}>Discard mine and reload server revision</button>
+              <button type="button" className="btn btn-sm btn-primary" onClick={editor.keepMine}>Keep my edits on the latest revision</button>
+              <button type="button" className="btn btn-sm" onClick={editor.reloadServer}>Discard mine and reload server revision</button>
             </div>
           </div>
         </div>
@@ -129,7 +129,7 @@ export default function EditorShell({
           <div>
             <strong>{errorEntries.length} field{errorEntries.length > 1 ? 's need' : ' needs'} attention</strong>
             <ul className="error-list">
-              {errorEntries.slice(0, 8).map(([p, m]) => <li key={p}><button className="link-btn" onClick={() => jump(p)}>{m}</button></li>)}
+              {errorEntries.slice(0, 8).map(([p, m]) => <li key={p}><button type="button" className="link-btn" onClick={() => jump(p)}>{m}</button></li>)}
               {errorEntries.length > 8 && <li className="muted">…and {errorEntries.length - 8} more</li>}
             </ul>
           </div>
@@ -140,7 +140,7 @@ export default function EditorShell({
         <div className="editor-main">
           <div className="tabs" role="tablist">
             {tabs.map((t) => (
-              <button key={t.id} role="tab" aria-selected={activeTab === t.id} className={activeTab === t.id ? 'on' : ''} onClick={() => onTab(t.id)}>
+              <button type="button" key={t.id} role="tab" aria-selected={activeTab === t.id} className={activeTab === t.id ? 'on' : ''} onClick={() => onTab(t.id)}>
                 {t.label}{tabErrorCount[t.id] ? <span className="tab-err" title="Fields need attention">{tabErrorCount[t.id]}</span> : null}
               </button>
             ))}
@@ -177,7 +177,7 @@ export default function EditorShell({
                 {history.slice(0, 6).map((h) => (
                   <li key={h.revision}>
                     <div><strong>{fmtDateTime(h.publishedAt)}</strong><small>by {h.author || 'staff'}</small></div>
-                    <button className="btn btn-sm" onClick={() => onRestore?.(h)}>Restore</button>
+                    <button type="button" className="btn btn-sm" onClick={() => onRestore?.(h)}>Restore</button>
                   </li>
                 ))}
               </ul>
@@ -231,7 +231,7 @@ export default function EditorShell({
       )}
 
       {blocker.state === 'blocked' && (
-        <Modal title="Leave without saving?" onClose={() => blocker.reset()} footer={<><button className="btn" onClick={() => blocker.reset()}>Stay</button><button className="btn btn-danger" onClick={() => blocker.proceed()}>Leave and discard</button></>}>
+        <Modal title="Leave without saving?" onClose={() => blocker.reset()} footer={<><button type="button" className="btn" onClick={() => blocker.reset()}>Stay</button><button type="button" className="btn btn-danger" onClick={() => blocker.proceed()}>Leave and discard</button></>}>
           <p>You have unsaved changes. Save your draft first to keep them.</p>
         </Modal>
       )}

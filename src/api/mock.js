@@ -12,7 +12,7 @@ const SESSION = 'nm-cms-mock-session';
 const STAFF = { id: 1, name: 'Asha Rao', email: 'staff@nextmillion.test', role: 'editor' };
 const now = () => new Date().toISOString();
 const daysAgo = (n) => new Date(Date.now() - n * 864e5).toISOString();
-const clone = (x) => JSON.parse(JSON.stringify(x));
+const clone = (x) => (x === undefined ? undefined : JSON.parse(JSON.stringify(x)));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---- seed ---------------------------------------------------------------------
@@ -241,7 +241,7 @@ function recordOut(collection, e, full = true) {
   if (collection === 'projects') {
     base.builder = d.collections.builders[content.builder] && labelOf('builders', d.collections.builders[content.builder]);
     base.market = d.collections.markets[content.market] && labelOf('markets', d.collections.markets[content.market]);
-    base.ranked = !!e.research?.score && !!e.research?.projection && !!d.collections.builders[content.builder]?.published && e.status !== 'archived' && !!e.published;
+    base.ranked = e.research?.score != null && !!e.research?.projection && !!d.collections.builders[content.builder]?.published && e.status !== 'archived' && !!e.published;
   }
   if (collection === 'markets') {
     const latest = (e.pricing || []).map((p) => p.date).sort().pop();
@@ -274,13 +274,22 @@ export async function mockRequest(method, fullPath, body) {
 
   // auth
   if (seg[0] === 'auth') {
-    if (seg[1] === 'login') {
+    if (seg[1] === 'login' && method === 'POST') {
       if (body.password !== 'admin123' || !body.email) throw new ApiError(401, 'Incorrect email or password.');
-      localStorage.setItem(SESSION, '1');
-      return { user: { ...STAFF, email: body.email } };
+      const user = { ...STAFF, email: body.email };
+      localStorage.setItem(SESSION, JSON.stringify(user));
+      return { user };
     }
-    if (seg[1] === 'session') { requireSession(); return { user: STAFF }; }
-    if (seg[1] === 'logout') { localStorage.removeItem(SESSION); return { ok: true }; }
+    if (seg[1] === 'session' && method === 'GET') {
+      requireSession();
+      try {
+        const saved = JSON.parse(localStorage.getItem(SESSION));
+        return { user: saved && saved.email ? saved : STAFF };
+      } catch {
+        return { user: STAFF };
+      }
+    }
+    if (seg[1] === 'logout' && method === 'POST') { localStorage.removeItem(SESSION); return { ok: true }; }
   }
   requireSession();
 

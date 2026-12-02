@@ -18,7 +18,7 @@ function AltEditor({ item, onSaved }) {
   return (
     <div className="alt-edit">
       <input aria-label={`Alt text for ${item.name}`} placeholder="Alt text" value={alt} onChange={(e) => setAlt(e.target.value)} />
-      <button className="btn btn-sm" onClick={save} disabled={busy || alt === (item.alt || '')}>Save</button>
+      <button type="button" className="btn btn-sm" onClick={save} disabled={busy || alt === (item.alt || '')}>Save</button>
       {err && <p className="field-error">{err}</p>}
     </div>
   );
@@ -35,7 +35,7 @@ export default function MediaLibrary() {
   return (
     <>
       <PageHeader title="Media" subtitle="Reusable images and PDFs. Images need alt text; content references assets by ID, so replacing a file here never breaks a page."
-        actions={<button className="btn btn-primary" onClick={() => setShowUpload((v) => !v)}><Icon name="upload" size={15} /> Upload</button>} />
+        actions={<button type="button" className="btn btn-primary" onClick={() => setShowUpload((v) => !v)}><Icon name="upload" size={15} /> Upload</button>} />
       {showUpload && <section className="card"><MediaUploader onUploaded={() => { toast('Upload complete.'); setShowUpload(false); }} /></section>}
       <div className="filters">
         <label className="filter grow"><span>Search</span><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by file name" /></label>

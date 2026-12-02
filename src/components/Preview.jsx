@@ -7,6 +7,8 @@ import { fmtDate } from '../lib/format.js';
 // Authenticated in-portal preview of the *draft* values (never touches the public
 // site). It is schema-driven so every editor gets a faithful structural preview:
 // headings, copy, buttons, images, repeatable cards and rich text.
+const SAFE_HREF = /^(https?:\/\/|\/|mailto:|tel:|#)/i;
+const safeHref = (href) => (href && SAFE_HREF.test(String(href).trim()) ? href : '#');
 const isButton = (f) => f.type === 'group' && f.fields.some((x) => x.name === 'href') && f.fields.some((x) => x.name === 'label');
 
 function Node({ fields, value, depth = 0, media }) {
@@ -18,7 +20,7 @@ function Node({ fields, value, depth = 0, media }) {
         const v = data[f.name];
         if (f.name === 'href' || f.type === 'slug') return null;
         if (isButton(f)) {
-          return v?.label ? <p key={f.name}><a className="pv-btn" href={v.href || '#'} onClick={(e) => e.preventDefault()} title={v.href}>{v.label}</a></p> : null;
+          return v?.label ? <p key={f.name}><a className="pv-btn" href={safeHref(v.href)} onClick={(e) => e.preventDefault()} title={v.href}>{v.label}</a></p> : null;
         }
         if (f.type === 'group') {
           const hasAny = JSON.stringify(v || {}).replace(/[{}[\]",:]/g, '').length > 0;
@@ -42,7 +44,7 @@ function Node({ fields, value, depth = 0, media }) {
         if (f.type === 'number') return <p key={f.name} className="pv-meta">{f.label}: {Number(v).toLocaleString('en-IN')}</p>;
         if (f.type === 'select') return <p key={f.name} className="pv-meta">{f.label}: {f.options.find((o) => o.value === v)?.label || v}</p>;
         if (f.type === 'relationship') return <p key={f.name} className="pv-meta">{f.label}: {v}</p>;
-        if (f.type === 'url') return <p key={f.name} className="pv-meta">{f.label}: <a href={v} onClick={(e) => e.preventDefault()}>{v}</a></p>;
+        if (f.type === 'url') return <p key={f.name} className="pv-meta">{f.label}: <a href={safeHref(v)} onClick={(e) => e.preventDefault()}>{v}</a></p>;
         if (!usedHeading && depth === 0 && f.type === 'text') { usedHeading = true; return <h2 key={f.name} className="pv-title">{v}</h2>; }
         if (f.type === 'text' && depth > 0 && f.name === 'title') return <h4 key={f.name}>{v}</h4>;
         return <p key={f.name}>{v}</p>;

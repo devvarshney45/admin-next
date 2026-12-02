@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/client.js';
 import EditorShell from '../components/EditorShell.jsx';
@@ -15,7 +15,9 @@ export default function CollectionEditor() {
   const fields = useMemo(() => (def ? flatFields(def) : []), [def]);
   const [tab, setTab] = useState(def?.tabs[0].id);
 
-  const load = useCallback(() => api.getRecord(collection, id), [collection, id]);
+  useEffect(() => { setTab(def?.tabs[0].id); }, [collection, id, def]);
+
+  const load = useCallback(() => (def ? api.getRecord(collection, id) : Promise.resolve(null)), [collection, id, def]);
   const save = useCallback((rev, content) => api.saveRecordDraft(collection, id, rev, content), [collection, id]);
   const publish = useCallback((rev) => api.publishRecord(collection, id, rev), [collection, id]);
   const editor = useEditor({ load, save, publish, fields, rules: def?.rules, deps: [collection, id] });

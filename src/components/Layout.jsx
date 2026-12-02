@@ -41,7 +41,7 @@ function GlobalSearch() {
         <ul className="gsearch-list">
           {results.length === 0 && <li className="rel-empty">No results for “{q}”</li>}
           {results.map((r, i) => (
-            <li key={i}><button onClick={() => go(r)}><span>{r.label}</span><small>{r.type}{r.sub ? ` · ${r.sub}` : ''}</small></button></li>
+            <li key={i}><button type="button" onClick={() => go(r)}><span>{r.label}</span><small>{r.type}{r.sub ? ` · ${r.sub}` : ''}</small></button></li>
           ))}
         </ul>
       )}
@@ -77,7 +77,7 @@ export default function Layout() {
           </nav>
           <div className="sidebar-foot">
             <span className="muted">{user?.name}<br /><small>{user?.email}</small></span>
-            <button className="btn btn-sm" onClick={logout}><Icon name="logout" size={14} /> Sign out</button>
+            <button type="button" className="btn btn-sm" onClick={logout}><Icon name="logout" size={14} /> Sign out</button>
           </div>
         </aside>
         <div className="content">
