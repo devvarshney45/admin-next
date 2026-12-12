@@ -74,6 +74,15 @@ export default function Layout() {
             {COLLECTION_KEYS.map((k) => navItem(`/collections/${k}`, COLLECTIONS[k].icon, COLLECTIONS[k].label))}
             <p className="nav-group">Library</p>
             {navItem('/media', 'media', 'Media')}
+          </div>
+          <div className="nav-group">
+            <div className="nav-label">Operations</div>
+            {navItem('/ops/overview', 'dashboard', 'Ops Overview')}
+            {navItem('/ops/requests', 'pages', 'Report Requests')}
+            {navItem('/ops/reports', 'pages', 'Reports & Delivery')}
+            {navItem('/ops/enquiries', 'pages', 'Enquiries')}
+            {navItem('/ops/payments', 'pages', 'Payments')}
+            {navItem('/ops/audit-logs', 'pages', 'Audit Logs')}
           </nav>
           <div className="sidebar-foot">
             <span className="muted">{user?.name}<br /><small>{user?.email}</small></span>
