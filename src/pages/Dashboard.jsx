@@ -23,18 +23,18 @@ export default function Dashboard() {
   if (error) return <><PageHeader title="Dashboard" /><ErrorBanner error={error} onRetry={load} /></>;
   if (!data) return <Spinner />;
 
-  const blockers = data.blockers.filter((b) => b.blocking);
-  const ranking = data.blockers.filter((b) => !b.blocking);
+  const blockers = (data.blockers || []).filter((b) => b.blocking);
+  const ranking = (data.blockers || []).filter((b) => !b.blocking);
 
   return (
     <>
       <PageHeader title="Dashboard" subtitle="What needs your attention, and what changed recently." />
       <div className="dash-grid">
         <section className="card">
-          <h2>Unpublished edits <span className="count-pill">{data.unpublished.length}</span></h2>
-          {data.unpublished.length === 0 ? <EmptyState title="Everything is published">No drafts are waiting.</EmptyState> : (
+          <h2>Unpublished edits <span className="count-pill">{(data.unpublished || []).length}</span></h2>
+          {(data.unpublished || []).length === 0 ? <EmptyState title="Everything is published">No drafts are waiting.</EmptyState> : (
             <ul className="rows">
-              {data.unpublished.map((u) => (
+              {(data.unpublished || []).map((u) => (
                 <li key={`${u.type}-${u.key || u.id}-${u.collection || ''}`}>
                   <Link to={linkFor(u)}>
                     <span className="row-main"><strong>{u.title}</strong><small>{u.collection ? COLLECTIONS[u.collection].label : u.component ? 'Shared component' : 'Page section'}</small></span>
@@ -70,7 +70,7 @@ export default function Dashboard() {
         <section className="card card-wide">
           <h2>Recent publications</h2>
           <ul className="rows">
-            {data.recent.map((r, i) => (
+            {(data.recent || []).map((r, i) => (
               <li key={i}><Link to={linkFor(r)}><span className="row-main"><strong>{r.title}</strong><small>{r.collection ? COLLECTIONS[r.collection].label : 'Page section'} · by {r.author || 'staff'}</small></span><small>{fmtRelative(r.publishedAt)}</small></Link></li>
             ))}
           </ul>
